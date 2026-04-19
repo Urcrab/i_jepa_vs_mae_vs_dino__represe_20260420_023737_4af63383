@@ -1,0 +1,137 @@
+idea:
+  title: 'I-JEPA vs MAE vs DINO: Representation Quality Under Data Scarcity'
+  domain: computer_vision
+  hypothesis: 'I-JEPA learns more semantic, abstract representations than pixel-reconstruction
+
+    methods (MAE) because it predicts in latent space rather than pixel space.
+
+    This advantage should be most pronounced in low-data regimes (few-shot and
+
+    linear probe with limited labels), where semantic structure matters more than
+
+    pixel-level statistics. We hypothesize I-JEPA outperforms MAE on few-shot
+
+    and low-label linear probe settings, and approaches DINO despite having no
+
+    explicit contrastive objective.
+
+    '
+  background:
+    description: "Self-supervised learning (SSL) has converged on two main paradigms:\n\
+      (1) reconstruction-based (MAE, BEiT) \u2014 predict masked pixels/patches,\n\
+      (2) contrastive/distillation-based (DINO, MoCo) \u2014 learn invariant embeddings.\n\
+      I-JEPA (LeCun et al., 2023) proposes a third path: predict masked patch\nrepresentations\
+      \ in latent space, avoiding pixel-level details and encouraging\nmore abstract\
+      \ representations. The theoretical argument is compelling, but\nsystematic empirical\
+      \ comparison under data-scarce conditions using frozen\nrepresentations is lacking.\n"
+    papers:
+    - url: https://arxiv.org/abs/2301.08243
+      description: 'I-JEPA: Image-based Joint-Embedding Predictive Architecture'
+    - url: https://arxiv.org/abs/2111.06377
+      description: 'MAE: Masked Autoencoders Are Scalable Vision Learners'
+    - url: https://arxiv.org/abs/2104.14294
+      description: 'DINO: Self-Supervised Vision Transformers'
+    code_references:
+    - repo: https://github.com/facebookresearch/ijepa
+      description: Official I-JEPA implementation with pretrained ViT-H/14 and ViT-B/16
+        weights
+    - repo: https://github.com/facebookresearch/mae
+      description: Official MAE implementation with pretrained ViT-B/16 weights
+    - repo: https://github.com/facebookresearch/dino
+      description: Official DINO implementation with pretrained ViT-S/8, ViT-B/16
+        weights
+  methodology:
+    approach: "Download official pretrained ViT-B/16 checkpoints for I-JEPA, MAE,\
+      \ and DINO.\nFreeze all backbone weights entirely. Train only a lightweight\
+      \ linear head\n(or use nearest-centroid for few-shot \u2014 no training at all)\
+      \ on top of frozen\nfeatures. This isolates representation quality from fine-tuning\
+      \ effects and\nruns in 2-4 hours on a single GPU.\n"
+    steps:
+    - Download official pretrained ViT-B/16 weights for I-JEPA, MAE, and DINO
+    - Extract frozen features for ImageNet-1k validation set and subsampled train
+      sets
+    - 'Linear probe: train single linear layer on 1%, 5%, 10%, 100% of ImageNet-1k
+      labels'
+    - 'Few-shot eval: 1-shot, 5-shot, 10-shot using nearest-centroid on frozen features
+      (no training)'
+    - 'Transfer: linear probe on CIFAR-10, CIFAR-100, STL-10 with frozen features'
+    - 'Representation geometry: CKA similarity between methods, intra/inter-class
+      distances'
+    - Attention map visualization for qualitative comparison
+    - Plot all results with confidence intervals (3 seeds)
+    baselines:
+    - MAE ViT-B/16 (official pretrained weights, frozen)
+    - DINO ViT-B/16 (official pretrained weights, frozen)
+    - Random ViT-B/16 (lower bound, frozen)
+    metrics:
+    - Linear probe top-1 accuracy at 1%, 5%, 10%, 100% labels on ImageNet-1k
+    - 'Few-shot accuracy: 1-shot, 5-shot, 10-shot (5-way, 600 episodes)'
+    - Transfer linear probe accuracy on CIFAR-10, CIFAR-100, STL-10
+    - CKA similarity between method representations
+  constraints:
+    compute: gpu_required
+    time_limit: 14400
+    memory: 24GB
+    dependencies:
+    - torch>=2.0
+    - torchvision
+    - timm
+    - einops
+    - scikit-learn
+    - matplotlib
+    - numpy
+  expected_outputs:
+  - type: metrics
+    format: json
+    fields:
+    - linear_probe_1pct
+    - linear_probe_5pct
+    - linear_probe_10pct
+    - linear_probe_100pct
+    - fewshot_1shot
+    - fewshot_5shot
+    - fewshot_10shot
+    - transfer_cifar10
+    - transfer_cifar100
+    - transfer_stl10
+    description: Full results table for all methods and conditions
+  - type: visualization
+    format: png
+    description: 'Line plot: linear probe accuracy vs label fraction for all methods'
+  - type: visualization
+    format: png
+    description: 'Bar chart: few-shot accuracy comparison (1/5/10-shot)'
+  - type: visualization
+    format: png
+    description: t-SNE of frozen representations colored by class
+  - type: visualization
+    format: png
+    description: Self-attention map visualizations for each method
+  - type: report
+    format: markdown
+    description: Summary table and interpretation relative to JEPA theoretical claims
+  evaluation_criteria:
+  - "All backbones strictly frozen \u2014 no gradient updates to encoder weights"
+  - Few-shot results averaged over 3 seeds and 600 episodes
+  - Statistical significance reported for key comparisons (p < 0.05)
+  - Total wall-clock time under 4 hours on a single GPU
+  - Results interpretable relative to JEPA theoretical claims
+  metadata:
+    author: hanning
+    tags:
+    - self-supervised-learning
+    - JEPA
+    - MAE
+    - DINO
+    - few-shot-learning
+    - linear-probe
+    - frozen-features
+    - representation-learning
+    - ViT
+    priority: high
+    estimated_duration: 2-4 hours
+    idea_id: i_jepa_vs_mae_vs_dino__represe_20260420_023737_4af63383
+    created_at: '2026-04-20T02:37:37.848630'
+    status: submitted
+    github_repo_name: i_jepa_vs_mae_vs_dino__represe_20260420_023737_4af63383
+    github_repo_url: https://github.com/Urcrab/i_jepa_vs_mae_vs_dino__represe_20260420_023737_4af63383
